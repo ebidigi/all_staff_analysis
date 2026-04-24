@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="config.js"></script>
     <style>
         * {
             margin: 0;
@@ -1053,17 +1054,7 @@
             appo: '#00a2da'
         };
 
-        // Turso Database Configuration
-        const TURSO_CONFIG = {
-            url: 'https://all-staff-rawdata-ebidigi.aws-ap-northeast-1.turso.io',
-            authToken: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NzE0NjQ3MDQsImlkIjoiNGM0YTZjMjMtYWM4Zi00NmNlLThkMGQtNzJkMTk4YjMwMzkxIiwicmlkIjoiMGNlYTQzNzgtYzk2My00MjIzLWI4MmYtMTg1MzNkZDhjYWEzIn0.H-wdaWOE_bVajLf3yc_MkoaMuTr0-4zEeXONxQZmdXm_r3aVerE55gXsINoS4vdglt8G3gzFRSl7wSHRAL9vDQ'
-        };
-
-        // Turso Database Configuration (Talent/Employee Master)
-        const TURSO_CONFIG_TALENT = {
-            url: 'https://digiman-talent-ebidigi.aws-ap-northeast-1.turso.io',
-            authToken: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NzE0Njk4NDAsImlkIjoiODQ1ODVmNTUtZmIzZS00ZGNlLWExNWItOTIxMmRkNWRkMGM5IiwicmlkIjoiOWM2M2U4NmItZjk5Ny00YmFjLWIxMzctOTc3YWQwYzQ0NWZkIn0.3zDDfpaWtnje4hUS-mhte6USz4aU_Wl4CyKh3DlWHCh4-slVTFiDlCICb975mN4bdyHjxuVNgchLW0VBXhEsBg'
-        };
+        // Turso DB設定は config.js から読み込み（セキュリティのためGit管理外）
 
         // 社員種別マスターデータ
         let employeeMaster = {};
@@ -1120,25 +1111,25 @@
             }
         }
 
-        // Turso HTTP API Query Function (v2 format)
-        async function queryTursoTalent(sql, args = []) {
+        // Turso HTTP API Query Function for seika-hoshu-db
+        async function queryTursoSeika(sql, args = []) {
             const payload = {
                 statements: [
                     { q: sql, params: args }
                 ]
             };
 
-            const response = await fetch(TURSO_CONFIG_TALENT.url, {
+            const response = await fetch(TURSO_CONFIG_SEIKA.url, {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${TURSO_CONFIG_TALENT.authToken}`,
+                    'Authorization': `Bearer ${TURSO_CONFIG_SEIKA.authToken}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload)
             });
 
             if (!response.ok) {
-                throw new Error(`Turso Talent API error: ${response.status}`);
+                throw new Error(`Turso Seika API error: ${response.status}`);
             }
 
             const result = await response.json();
@@ -1164,21 +1155,21 @@
             });
         }
 
-        // 社員マスターデータを読み込み
+        // 社員マスターデータを読み込み (seika-hoshu-db の members テーブルから取得)
         async function loadEmployeeMaster() {
             try {
-                const sql = `SELECT name, employee_type, department, position FROM employees WHERE retire_date IS NULL`;
-                const employees = await queryTursoTalent(sql);
+                const sql = `SELECT member_name, employee_type, department FROM members WHERE retire_date IS NULL`;
+                const members = await queryTursoSeika(sql);
 
                 employeeMaster = {};
-                employees.forEach(e => {
-                    employeeMaster[e.name] = {
-                        type: e.employee_type || 'employee',
-                        department: e.department,
-                        position: e.position
+                members.forEach(m => {
+                    employeeMaster[m.member_name] = {
+                        type: m.employee_type || 'employee',
+                        department: m.department,
+                        position: null
                     };
                 });
-                console.log('Employee master loaded:', Object.keys(employeeMaster).length, 'employees');
+                console.log('Employee master loaded:', Object.keys(employeeMaster).length, 'members');
             } catch (error) {
                 console.error('Failed to load employee master:', error);
             }

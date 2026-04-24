@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="config.js"></script>
     <style>
         * {
             margin: 0;
@@ -789,15 +790,7 @@
 
     <script>
         // ==================== 設定 ====================
-        const TURSO_CONFIG = {
-            url: 'https://all-staff-rawdata-ebidigi.aws-ap-northeast-1.turso.io',
-            authToken: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NzE0NjQ3MDQsImlkIjoiNGM0YTZjMjMtYWM4Zi00NmNlLThkMGQtNzJkMTk4YjMwMzkxIiwicmlkIjoiMGNlYTQzNzgtYzk2My00MjIzLWI4MmYtMTg1MzNkZDhjYWEzIn0.H-wdaWOE_bVajLf3yc_MkoaMuTr0-4zEeXONxQZmdXm_r3aVerE55gXsINoS4vdglt8G3gzFRSl7wSHRAL9vDQ'
-        };
-
-        const TURSO_CONFIG_TALENT = {
-            url: 'https://digiman-talent-ebidigi.aws-ap-northeast-1.turso.io',
-            authToken: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NzE0Njk4NDAsImlkIjoiODQ1ODVmNTUtZmIzZS00ZGNlLWExNWItOTIxMmRkNWRkMGM5IiwicmlkIjoiOWM2M2U4NmItZjk5Ny00YmFjLWIxMzctOTc3YWQwYzQ0NWZkIn0.3zDDfpaWtnje4hUS-mhte6USz4aU_Wl4CyKh3DlWHCh4-slVTFiDlCICb975mN4bdyHjxuVNgchLW0VBXhEsBg'
-        };
+        // Turso DB設定は config.js から読み込み（セキュリティのためGit管理外）
 
         const EXCLUDED_MEMBERS = ['@山田　香苗', '@須藤　明里/akari sudo'];
 
@@ -865,9 +858,9 @@
         async function loadEmployeeMaster() {
             try {
                 const result = await executeTursoQuery(
-                    TURSO_CONFIG_TALENT.url,
-                    TURSO_CONFIG_TALENT.authToken,
-                    "SELECT name, employee_type FROM employees WHERE retire_date IS NULL OR retire_date > date('now')"
+                    TURSO_CONFIG_SEIKA.url,
+                    TURSO_CONFIG_SEIKA.authToken,
+                    "SELECT member_name, employee_type FROM members WHERE retire_date IS NULL OR retire_date > date('now')"
                 );
                 if (result && result.rows) {
                     result.rows.forEach(row => {

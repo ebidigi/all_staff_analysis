@@ -5,6 +5,9 @@
 .env
 *.env
 
+# Config (contains secrets)
+config.js
+
 # Dependencies
 node_modules/
 
